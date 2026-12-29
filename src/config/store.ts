@@ -4,7 +4,7 @@ export const store = {
   demo: true,
   name: 'Sabina Beauty Shop',
   /** Адрес сайта для картинки, которая видна, когда ссылку отправляют в чат. */
-  site: 'https://imrantur2-dev.github.io/sabina/docs',
+  site: 'https://sabina-beauty.pages.dev',
   city: 'Актобе',
   /** Google Таблица с каталогом: часть ссылки между /d/ и /edit. Пусто: каталог из src/data/catalog.ts. */
   sheetId: '1a0aHn-boo3cGRy-OeYng0n7hCy7-d6_SQ_SYlJkOPPA',
