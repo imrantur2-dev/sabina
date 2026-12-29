@@ -27,6 +27,8 @@ function Head({ title, onAll }: { title: string; onAll?: () => void }) {
   )
 }
 
+/** Больше на полку не ставим: остальное есть в каталоге. */
+const SHELF = 12
 const row = 'no-scrollbar flex snap-x scroll-pl-4 gap-3 overflow-x-auto px-4 lg:gap-5 lg:scroll-pl-8 lg:px-[max(32px,calc((100vw-1296px)/2))]'
 
 export function Row({ title, list, badge, onOpen, onAll, eager }: { title: string; list: Product[]; badge?: 'ХИТ'; onOpen: (id: string) => void; onAll?: () => void; eager?: boolean }) {
@@ -35,7 +37,7 @@ export function Row({ title, list, badge, onOpen, onAll, eager }: { title: strin
     <Reveal>
       <Head onAll={onAll} title={title} />
       <ul className={row}>
-        {list.map((p, i) => (
+        {list.slice(0, SHELF).map((p, i) => (
           <li className="w-[164px] shrink-0 snap-start lg:w-[236px]" key={p.id}>
             <ProductCard badge={badge} eager={eager && i < 4} onOpen={onOpen} p={p} />
           </li>
@@ -60,8 +62,8 @@ export function Gifts({ list, onOpen }: { list: Product[]; onOpen: (id: string) 
     <Reveal className="bg-blush py-8 lg:py-12">
       <Head title="🎁 Подарочные наборы" />
       <ul className={`${row} pt-5`}>
-        {list.map((p) => (
-          <li className="relative flex w-[270px] shrink-0 snap-start flex-col rounded-[22px] bg-white p-3 lg:w-auto lg:flex-1 lg:p-4" key={p.id}>
+        {list.slice(0, SHELF).map((p) => (
+          <li className="relative flex w-[270px] shrink-0 snap-start flex-col rounded-[22px] bg-white p-3 lg:w-auto lg:min-w-[340px] lg:flex-1 lg:p-4" key={p.id}>
             <Bow />
             <span className="relative block">
               <Photo className="aspect-[5/4] rounded-[14px]" src={cover(p)} />

@@ -16,20 +16,44 @@ export type CategoryId = (typeof categories)[number]['id']
 export const skins = ['Жирная', 'Сухая', 'Комбинированная', 'Чувствительная']
 export const purposes = ['Увлажнение', 'Очищение', 'Анти-акне', 'Сияние']
 
+/** Слайд карусели. В таблице это одна строка листа «Акции». */
 export interface Promo {
   id: string
   title: string
   text: string
   cta: string
-  /** Какие товары показать по клику. */
-  test: (p: Product) => boolean
+  /** Какие товары открыть по клику: название из showcases, категория или слово для поиска, например бренд. */
+  show: string
+  /** Название из promoColors. */
+  color: string
+  /** Готовая композиция («слайд-скидки»), имя файла с сайта или ссылка на фото. */
+  photo: string
 }
 export const promos: Promo[] = [
-  { id: 'sale', title: 'Праздничный Sale до -40% на уход', text: 'Кремы, сыворотки и SPF по сниженным ценам', cta: 'Смотреть скидки', test: (p) => discount(p) > 0 && !p.gift && p.categories.includes('face') },
-  { id: 'gifts', title: 'Подарочные бьюти-боксы к праздникам', text: 'Для подруги, мамы и себя', cta: 'Выбрать подарок', test: (p) => !!p.gift },
-  { id: 'masks', title: '3 по цене 2 на тканевые маски', text: 'Скидка посчитается в корзине сама', cta: 'Собрать три маски', test: (p) => !!p.threeForTwo },
-  { id: 'korea', title: 'Новинки корейского ухода уже в Актобе', text: 'Round Lab, Medicube, Dr. Althea', cta: 'Смотреть новинки', test: (p) => p.categories.includes('korea') && p.badge === 'НОВИНКА' },
+  { id: 'promo-1', title: 'Праздничный Sale до -40% на уход', text: 'Кремы, сыворотки и SPF по сниженным ценам', cta: 'Смотреть скидки', show: 'Скидки на уход', color: 'Розовый', photo: 'слайд-скидки' },
+  { id: 'promo-2', title: 'Подарочные бьюти-боксы к праздникам', text: 'Для подруги, мамы и себя', cta: 'Выбрать подарок', show: 'Подарочные наборы', color: 'Светло-розовый', photo: 'слайд-подарки' },
+  { id: 'promo-3', title: '3 по цене 2 на тканевые маски', text: 'Скидка посчитается в корзине сама', cta: 'Собрать три маски', show: '3 по цене 2', color: 'Чёрный', photo: 'слайд-маски' },
+  { id: 'promo-4', title: 'Новинки корейского ухода уже в Актобе', text: 'Round Lab, Medicube, Dr. Althea', cta: 'Смотреть новинки', show: 'Корейские новинки', color: 'Голубой', photo: 'слайд-корея' },
 ]
+export const promoColors: Record<string, { bg: string; dark?: boolean }> = {
+  Розовый: { bg: '#ff4d8d' },
+  'Светло-розовый': { bg: '#fe92c6' },
+  Чёрный: { bg: '#111111', dark: true },
+  Голубой: { bg: '#a9cde4' },
+  Серый: { bg: '#ececf0' },
+  Красный: { bg: '#c4122f', dark: true },
+  Бежевый: { bg: '#ecdccb' },
+  Зелёный: { bg: '#bcd9b4' },
+}
+/** Готовые подборки для клика по акции. Кроме них подходят названия категорий. */
+export const showcases: Record<string, (p: Product) => boolean> = {
+  'Все скидки': (p) => discount(p) > 0,
+  'Скидки на уход': (p) => discount(p) > 0 && !p.gift && p.categories.includes('face'),
+  '3 по цене 2': (p) => !!p.threeForTwo,
+  Новинки: (p) => p.badge === 'НОВИНКА',
+  'Корейские новинки': (p) => p.badge === 'НОВИНКА' && p.categories.includes('korea'),
+  'Сейчас в тренде': (p) => !!p.trend,
+}
 
 export type Badge = 'ХИТ' | 'ТРЕНД' | 'НОВИНКА' | 'GIFT SET'
 export interface Option { name: string; price: number; old?: number; color?: string; photo?: string }

@@ -1,6 +1,6 @@
 import { SlidersHorizontal, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CartBar } from '@/components/CartBar'
 import { CartSheet } from '@/components/CartSheet'
 import { Chips } from '@/components/Chips'
@@ -18,12 +18,17 @@ import { useRoute } from '@/hooks/useRoute'
 import { money, plural } from '@/lib/order'
 import { CartProvider } from '@/store/cart'
 
+const PAGE = 24
+
 function Shop() {
   const products = useProducts()
   const c = useCatalog()
   const route = useRoute()
   const [cart, setCart] = useState(false)
   const [filters, setFilters] = useState(false)
+  const [limit, setLimit] = useState(PAGE)
+  const list = c.list
+  useEffect(() => setLimit(PAGE), [list])
   const top = useRef<HTMLDivElement>(null)
 
   /** Подборка начинается сразу под шапкой: товары видны без прокрутки. */
@@ -43,7 +48,7 @@ function Shop() {
     ...groups.flatMap((g) => c[g].map((v) => ({ label: v, off: () => c.toggle(g, v) }))),
     ...(c.price ? [{ label: `${money(c.price[0])} – ${money(c.price[1])}`, off: () => c.set({ price: null }) }] : []),
   ]
-  const title = c.query ? `«${c.query.trim()}»` : (c.promoInfo?.title ?? categories.find((x) => x.id === c.category)?.label ?? 'Все товары')
+  const title = c.query ? `«${c.query.trim()}»` : (c.promoInfo?.title ?? (c.sale ? 'Скидки и спецпредложения' : undefined) ?? categories.find((x) => x.id === c.category)?.label ?? 'Все товары')
 
   return (
     <>
@@ -63,7 +68,7 @@ function Shop() {
           <div className="space-y-9 pt-3 pb-10 lg:space-y-14 lg:pt-6">
             <Row badge="ХИТ" eager list={products.filter((p) => p.trend)} onOpen={route.open} title="🔥 Сейчас в тренде" />
             <Gifts list={products.filter((p) => p.gift)} onOpen={route.open} />
-            <Row list={products.filter((p) => discount(p) > 0 && !p.gift)} onAll={() => show({ promo: 'sale' })} onOpen={route.open} title="⚡ Скидки и спецпредложения" />
+            <Row list={products.filter((p) => discount(p) > 0 && !p.gift)} onAll={() => show({ sale: true })} onOpen={route.open} title="⚡ Скидки и спецпредложения" />
           </div>
         )}
 
@@ -94,16 +99,23 @@ function Shop() {
             ))}
           </div>
 
-          {c.list.length ? (
+          {list.length ? (
+            <>
             <ul className="grid grid-cols-2 gap-x-3 gap-y-7 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-10">
               <AnimatePresence mode="popLayout">
-                {c.list.map((p) => (
+                {list.slice(0, limit).map((p) => (
                   <motion.li animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} initial={{ opacity: 0, scale: 0.96 }} key={p.id} layout="position" transition={{ duration: 0.22 }}>
                     <ProductCard onOpen={route.open} p={p} />
                   </motion.li>
                 ))}
               </AnimatePresence>
             </ul>
+            {list.length > limit && (
+              <button className="btn mx-auto mt-8 max-w-[360px]" onClick={() => setLimit(limit + PAGE)} type="button">
+                Показать ещё {Math.min(PAGE, list.length - limit)}
+              </button>
+            )}
+            </>
           ) : (
             <div className="rounded-[22px] bg-card px-5 py-10 text-center">
               <p className="font-display text-[20px] font-extrabold">Такого пока нет</p>

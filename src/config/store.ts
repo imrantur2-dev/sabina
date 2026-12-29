@@ -4,6 +4,9 @@ export const store = {
   city: 'Актобе',
   /** Google Таблица с каталогом: часть ссылки между /d/ и /edit. Пусто: каталог из src/data/catalog.ts. */
   sheetId: '1a0aHn-boo3cGRy-OeYng0n7hCy7-d6_SQ_SYlJkOPPA',
+  /** Номера листов «Каталог» и «Акции»: часть адреса после gid=. */
+  catalogGid: '432124078',
+  promoGid: '777001',
   phone: '+7 777 329 20 20',
   /** Сюда приходят заказы. Только цифры. */
   orderWhatsapp: '77474895895',

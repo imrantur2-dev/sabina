@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { store } from '@/config/store'
-import { type Badge, catalog as builtIn, categories, type Option, type Product, purposes, skins } from './catalog'
+import { type Badge, catalog as builtIn, categories, type Option, type Product, type Promo, promoColors, promos as builtInPromos, purposes, skins } from './catalog'
 
 /**
  * Каталог из Google Таблицы: включается, когда в src/config/store.ts указан sheetId.
@@ -11,7 +11,6 @@ import { type Badge, catalog as builtIn, categories, type Option, type Product, 
 export const columns = ['Код', 'Бренд', 'Название', 'Категория', 'Метка', 'В тренде', '3 по цене 2', 'Объём', 'Вид варианта', 'Варианты', 'Цена', 'Старая цена', 'Цвет', 'Фото варианта', 'Ещё фото', 'Тип кожи', 'Задача', 'Описание', 'Как пользоваться', 'Кому подарок', 'Состав набора', 'Слова для поиска', 'Статус'] as const
 type Column = (typeof columns)[number]
 
-const KEY = `sabina-catalog-${store.sheetId}`
 const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim()
 const number = (s = '') => Number(s.replace(/[.,]00?(?=\D*$)/, '').replace(/\D/g, '')) || 0
 const list = (s: string) => s.split(/[,;\n]/).map((x) => x.trim()).filter(Boolean)
@@ -106,41 +105,77 @@ export function toCsv(products: Product[]) {
   return [columns.join(','), ...products.map((p) => columns.map((c) => quote(row(p)[c])).join(','))].join('\n')
 }
 
-const saved = (): Product[] | null => {
-  try {
-    const p = JSON.parse(localStorage.getItem(KEY) ?? 'null')
-    return Array.isArray(p) && p.length ? p : null
-  } catch {
-    return null
+export const promoColumns = ['Показывать', 'Показывать до', 'Заголовок', 'Подпись', 'Кнопка', 'Что открыть', 'Цвет фона', 'Фото'] as const
+
+/** Лист «Акции»: одна строка — один слайд. null: лист не похож на акции, оставляем прежние слайды. */
+export function toPromos(rows: string[][], today = new Date()): Promo[] | null {
+  const at = rows.findIndex((r) => r.some((c) => norm(c) === 'заголовок'))
+  if (at < 0) return null
+  const head = rows[at].map(norm)
+  return rows.slice(at + 1).flatMap((row, n): Promo[] => {
+    const get = (title: (typeof promoColumns)[number]) => row[head.indexOf(norm(title))]?.trim() ?? ''
+    const title = get('Заголовок')
+    const [d, m, y] = get('Показывать до').split('.').map(Number)
+    if (!title || norm(get('Показывать')) === 'нет' || (y && new Date(y < 100 ? 2000 + y : y, m - 1, d + 1) <= today)) return []
+    return [{
+      id: `promo-${n + 1}`, title,
+      text: get('Подпись'),
+      cta: get('Кнопка') || 'Смотреть',
+      show: get('Что открыть'),
+      color: Object.keys(promoColors).find((c) => norm(c) === norm(get('Цвет фона'))) ?? 'Серый',
+      photo: get('Фото'),
+    }]
+  })
+}
+
+/** Один лист таблицы: сначала сохранённая копия или встроенные данные, затем свежие из таблицы. */
+function source<T>(gid: string, builtIn: T[], read: (rows: string[][]) => T[] | null) {
+  const on = !!(store.sheetId && gid)
+  const key = `sabina-${store.sheetId}-${gid}`
+  let data = builtIn
+  let loadedAt = 0
+  const listeners = new Set<() => void>()
+  if (on) {
+    try {
+      const copy = JSON.parse(localStorage.getItem(key) ?? 'null')
+      if (Array.isArray(copy)) data = copy
+    } catch {
+      /* копии нет */
+    }
   }
-}
-
-let products = (store.sheetId && saved()) || builtIn
-let loadedAt = 0
-const listeners = new Set<() => void>()
-
-async function load() {
-  if (!store.sheetId || Date.now() - loadedAt < 60_000) return
-  loadedAt = Date.now()
-  try {
-    const r = await fetch(`https://docs.google.com/spreadsheets/d/${store.sheetId}/export?format=csv&t=${loadedAt}`)
-    if (!r.ok) throw new Error(String(r.status))
-    const next = toProducts(parseCsv(await r.text()))
-    if (!next.length || JSON.stringify(next) === JSON.stringify(products)) return
-    products = next
-    listeners.forEach((f) => f())
-    localStorage.setItem(KEY, JSON.stringify(next))
-  } catch {
-    loadedAt = 0 // попробуем снова, когда вкладку откроют
+  const load = async () => {
+    if (!on || Date.now() - loadedAt < 60_000) return
+    loadedAt = Date.now()
+    try {
+      const r = await fetch(`https://docs.google.com/spreadsheets/d/${store.sheetId}/export?format=csv&gid=${gid}&t=${loadedAt}`)
+      if (!r.ok) throw new Error(String(r.status))
+      const next = read(parseCsv(await r.text()))
+      if (!next || JSON.stringify(next) === JSON.stringify(data)) return
+      data = next
+      listeners.forEach((f) => f())
+    } catch {
+      loadedAt = 0 // попробуем снова, когда вкладку откроют
+      return
+    }
+    try {
+      localStorage.setItem(key, JSON.stringify(data))
+    } catch {
+      /* копия не поместилась: в следующий раз каталог загрузится заново */
+    }
   }
-}
-if (typeof document !== 'undefined') {
-  load()
-  document.addEventListener('visibilitychange', () => !document.hidden && load())
+  if (typeof document !== 'undefined') {
+    load()
+    document.addEventListener('visibilitychange', () => !document.hidden && load())
+  }
+  const subscribe = (f: () => void) => {
+    listeners.add(f)
+    return () => listeners.delete(f)
+  }
+  return () => useSyncExternalStore(subscribe, () => data)
 }
 
-const subscribe = (f: () => void) => {
-  listeners.add(f)
-  return () => listeners.delete(f)
-}
-export const useProducts = () => useSyncExternalStore(subscribe, () => products)
+export const useProducts = source(store.catalogGid, builtIn, (rows) => {
+  const list = toProducts(rows)
+  return list.length ? list : null
+})
+export const usePromos = source(store.promoGid, builtInPromos, toPromos)
