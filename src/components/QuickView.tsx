@@ -113,7 +113,7 @@ export function QuickView({ id, onClose }: { id: string | null; onClose: () => v
           <p className="mt-1 text-[14px] text-muted">{optionLabel(p, option)}</p>
         </div>
         <Options onChange={(o) => setName(o.name)} p={p} value={option} />
-        {p.threeForTwo && <p className="rounded-2xl bg-lime px-4 py-3 text-[15px] font-medium">Положите в корзину три любые маски: одна будет в подарок.</p>}
+        {p.threeForTwo && <p className="rounded-2xl bg-blush px-4 py-3 text-[15px] font-medium">Положите в корзину три любые маски: одна будет в подарок.</p>}
         <section>
           <h3 className="text-[17px] font-bold">Что делает</h3>
           <p className="mt-1.5 text-[16px] leading-relaxed text-pretty">{p.about}</p>

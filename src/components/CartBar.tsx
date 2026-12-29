@@ -15,11 +15,11 @@ export function CartBar({ onOpen }: { onOpen: () => void }) {
               <span className="num min-w-0">
                 <span className="block text-[13px] leading-tight text-white/75">
                   {cart.count} {plural(cart.count, 'товар', 'товара', 'товаров')}
-                  {cart.saved > 0 && <span className="text-lime">, выгода {money(cart.saved)}</span>}
+                  {cart.saved > 0 && <span className="text-[#ff8ab3]">, выгода {money(cart.saved)}</span>}
                 </span>
                 <Price className="font-display text-[20px] leading-tight font-extrabold" value={cart.total} />
               </span>
-              <span className="shrink-0 rounded-[18px] bg-lime px-5 py-3.5 text-[16px] leading-none font-semibold text-ink">Корзина</span>
+              <span className="shrink-0 rounded-[18px] bg-white px-5 py-3.5 text-[16px] leading-none font-semibold text-ink">Корзина</span>
             </button>
           </Magnetic>
         </motion.div>

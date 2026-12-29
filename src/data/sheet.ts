@@ -18,6 +18,10 @@ const list = (s: string) => s.split(/[,;\n]/).map((x) => x.trim()).filter(Boolea
 const cells = (s: string) => s.split(/[;\n]/).map((x) => x.trim())
 const yes = (s: string) => ['да', 'true', '1', '+'].includes(norm(s))
 
+const translit: Record<string, string> = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya' }
+const slug = (s: string) =>
+  norm(s).replace(/[а-я]/g, (c) => translit[c] ?? '').normalize('NFD').replace(/[\u0300-\u036f’'`]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+
 export function parseCsv(text: string) {
   const rows: string[][] = [['']]
   let quoted = false
@@ -41,7 +45,7 @@ export function toProducts(rows: string[][]): Product[] {
   if (at < 0) return []
   const head = rows[at].map(norm)
   const used = new Set<string>()
-  return rows.slice(at + 1).flatMap((row, n): Product[] => {
+  return rows.slice(at + 1).flatMap((row): Product[] => {
     const get = (title: Column) => row[head.indexOf(norm(title))]?.trim() ?? ''
     const status = norm(get('Статус'))
     const name = get('Название')
@@ -60,7 +64,7 @@ export function toProducts(rows: string[][]): Product[] {
       ...(shots[i] && { photo: shots[i] }),
     })).filter((o) => o.price)
     if (!options.length) return []
-    let id = get('Код') || `tovar-${n + 1}`
+    let id = get('Код') || slug(`${get('Бренд')} ${name}`) || 'tovar'
     while (used.has(id)) id += '-2'
     used.add(id)
     const badge = get('Метка').toUpperCase()

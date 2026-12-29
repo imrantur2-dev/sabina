@@ -26,7 +26,8 @@ const art: Record<string, { bg: string; dark?: boolean; art: ReactNode }> = {
   },
   gifts: { bg: 'bg-[#fe92c6]', art: <img alt="" className="absolute top-1/2 right-[-6%] h-[125%] -translate-y-1/2 [mask-image:linear-gradient(90deg,transparent,#000_30%)]" draggable={false} src={photo('promo/bg-smore')} /> },
   masks: {
-    bg: 'bg-lime',
+    bg: 'bg-ink',
+    dark: true,
     art: (
       <>
         <img alt="" className="absolute right-[31%] bottom-[-14%] h-[82%] -rotate-12" draggable={false} src={photo('promo/teatree-mask')} />
@@ -49,7 +50,7 @@ function Slide({ promo, i, x, step, copy, onPick }: { promo: Promo; i: number; x
     <motion.div className="absolute inset-y-0 left-1/2 w-(--w)" style={{ x: pos, marginLeft: 'calc(var(--w) / -2)', scale, rotateY, transformPerspective: 1100 }}>
       <button
         aria-hidden={copy}
-        className={cn('relative block size-full overflow-hidden rounded-[26px] text-left', look.bg)}
+        className={cn('relative block size-full overflow-hidden rounded-[26px] text-left', look.bg, look.dark && 'text-white')}
         draggable={false}
         onClick={() => onPick(promo.id)}
         tabIndex={copy ? -1 : 0}
@@ -61,7 +62,7 @@ function Slide({ promo, i, x, step, copy, onPick }: { promo: Promo; i: number; x
             <span className="block font-display text-[21px] leading-[1.08] font-extrabold text-balance sm:text-[30px]">{promo.title}</span>
             <span className="mt-3 hidden text-[16px] leading-snug sm:block">{promo.text}</span>
           </span>
-          <span className="whitespace-nowrap rounded-full bg-ink px-4 py-2.5 text-[14px] leading-none font-semibold text-white sm:px-5 sm:py-3.5 sm:text-[15px]">{promo.cta}</span>
+          <span className={cn('rounded-full px-4 py-2.5 text-[14px] leading-none font-semibold whitespace-nowrap sm:px-5 sm:py-3.5 sm:text-[15px]', look.dark ? 'bg-white text-ink' : 'bg-ink text-white')}>{promo.cta}</span>
         </span>
       </button>
     </motion.div>

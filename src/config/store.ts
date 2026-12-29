@@ -3,7 +3,7 @@ export const store = {
   name: 'Sabina Beauty Shop',
   city: 'Актобе',
   /** Google Таблица с каталогом: часть ссылки между /d/ и /edit. Пусто: каталог из src/data/catalog.ts. */
-  sheetId: '',
+  sheetId: '1a0aHn-boo3cGRy-OeYng0n7hCy7-d6_SQ_SYlJkOPPA',
   phone: '+7 777 329 20 20',
   /** Сюда приходят заказы. Только цифры. */
   orderWhatsapp: '77474895895',

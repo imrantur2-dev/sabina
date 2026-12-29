@@ -28,7 +28,7 @@ export function FilterSheet({ c, open, onOpenChange }: { c: Catalog; open: boole
       footer={
         <div className="flex gap-2">
           {c.active > 0 && (
-            <button className="btn w-auto shrink-0 bg-card" onClick={c.resetFilters} type="button">
+            <button className="btn w-auto shrink-0 bg-card text-ink" onClick={c.resetFilters} type="button">
               Сбросить
             </button>
           )}

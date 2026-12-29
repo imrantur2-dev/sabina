@@ -11,7 +11,7 @@ export function AddButton({ id, option, label, large, soldOut }: { id: string; o
   if (soldOut) return <p className={`flex ${h} w-full items-center justify-center rounded-full bg-card text-[14px] text-muted`}>Нет в наличии</p>
   return (
     <motion.div
-      animate={{ backgroundColor: qty ? '#111111' : '#d4ff00', color: qty ? '#ffffff' : '#111111' }}
+      animate={{ backgroundColor: qty ? '#e6e6ea' : '#111111', color: qty ? '#111111' : '#ffffff' }}
       className={`relative ${h} w-full overflow-hidden rounded-full`}
       initial={false}
       transition={{ duration: 0.25 }}

@@ -88,7 +88,7 @@ function Shop() {
               <option value="sale">Больше скидка</option>
             </select>
             {tags.map((t) => (
-              <button aria-label={`Убрать фильтр: ${t.label}`} className="pill num gap-1.5 bg-lime" key={t.label} onClick={t.off} type="button">
+              <button aria-label={`Убрать фильтр: ${t.label}`} className="pill num gap-1.5 bg-ink text-white" key={t.label} onClick={t.off} type="button">
                 {t.label} <X className="size-4" />
               </button>
             ))}

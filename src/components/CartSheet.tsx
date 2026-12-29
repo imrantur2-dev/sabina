@@ -105,7 +105,7 @@ export function CartSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
               ))}
             </ul>
             {(cart.masks > 0 || cart.masksLeft > 0) && (
-              <p className="num mt-5 rounded-2xl bg-lime px-4 py-3 text-[15px] font-medium">
+              <p className="num mt-5 rounded-2xl bg-blush px-4 py-3 text-[15px] font-medium">
                 {cart.masks > 0 && `Акция «3 по цене 2»: −${money(cart.masks)}. `}
                 {cart.masksLeft > 0 && `Добавьте ещё ${cart.masksLeft} ${plural(cart.masksLeft, 'маску', 'маски', 'масок')}, и одна будет в подарок.`}
               </p>

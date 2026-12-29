@@ -11,7 +11,7 @@ export function Badges({ p, badge }: { p: Product; badge?: Badge }) {
   return (
     <span className="pointer-events-none absolute top-2 left-2 z-10 flex flex-col items-start gap-1 font-display text-[12px] font-extrabold">
       {off > 0 && <span className="num rounded-full bg-pink px-2.5 py-1 leading-none">-{off}%</span>}
-      {label && <span className="rounded-full bg-lime px-2.5 py-1 leading-none">{label}</span>}
+      {label && <span className="rounded-full bg-ink px-2.5 py-1 leading-none text-white">{label}</span>}
       {p.threeForTwo && <span className="rounded-full bg-pink px-2.5 py-1 leading-none">3 = 2</span>}
     </span>
   )
