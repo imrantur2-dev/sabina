@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && touch docs/.nojekyll .nojekyll && sed 's#\\./assets/#./docs/assets/#g' docs/index.html > index.html",
+    "build": "tsc -b && vite build && touch docs/.nojekyll .nojekyll && sed 's#\\./\\(assets/\\|icon\\)#./docs/\\1#g' docs/index.html > index.html",
     "build:single": "tsc -b && vite build --mode single",
     "lint": "oxlint",
     "preview": "vite preview"

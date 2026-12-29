@@ -29,8 +29,12 @@ function useCartState() {
       const option = product?.options.find((o) => o.name === k.slice(cut + 1))
       return product && option && !product.soldOut ? [{ product, option, qty }] : []
     })
+    /** Лежало в корзине, но закончилось: в заказ не попадёт. */
+    const gone = [...new Set(Object.keys(items).flatMap((k) => catalog.find((p) => p.id === k.slice(0, k.indexOf('@')) && p.soldOut)?.name ?? []))]
     return {
       lines,
+      gone,
+      clear: () => setItems({}),
       count: lines.reduce((s, l) => s + l.qty, 0),
       ...totals(lines),
       qty: (id: string, option: string) => items[key(id, option)] ?? 0,

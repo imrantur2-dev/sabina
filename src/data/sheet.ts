@@ -128,6 +128,19 @@ export function toPromos(rows: string[][], today = new Date()): Promo[] | null {
   })
 }
 
+/** На Cloudflare каталог идёт через functions/sheet.js с кэшем, в остальных местах и при сбое прямо из Google. */
+async function csv(gid: string) {
+  const t = Date.now()
+  const get = async (url: string) => {
+    const r = await fetch(url)
+    if (!r.ok || !r.headers.get('content-type')?.includes('text/csv')) throw new Error(String(r.status))
+    return r.text()
+  }
+  const google = () => get(`https://docs.google.com/spreadsheets/d/${store.sheetId}/export?format=csv&gid=${gid}&t=${t}`)
+  const direct = !location.protocol.startsWith('http') || /(^localhost|\.github\.io|claude\.ai|claudeusercontent\.com)$/.test(location.hostname)
+  return direct ? google() : get(`/sheet?gid=${gid}&t=${t}`).catch(google)
+}
+
 /** Один лист таблицы: сначала сохранённая копия или встроенные данные, затем свежие из таблицы. */
 function source<T>(gid: string, builtIn: T[], read: (rows: string[][]) => T[] | null) {
   const on = !!(store.sheetId && gid)
@@ -147,9 +160,7 @@ function source<T>(gid: string, builtIn: T[], read: (rows: string[][]) => T[] | 
     if (!on || Date.now() - loadedAt < 60_000) return
     loadedAt = Date.now()
     try {
-      const r = await fetch(`https://docs.google.com/spreadsheets/d/${store.sheetId}/export?format=csv&gid=${gid}&t=${loadedAt}`)
-      if (!r.ok) throw new Error(String(r.status))
-      const next = read(parseCsv(await r.text()))
+      const next = read(parseCsv(await csv(gid)))
       if (!next || JSON.stringify(next) === JSON.stringify(data)) return
       data = next
       listeners.forEach((f) => f())

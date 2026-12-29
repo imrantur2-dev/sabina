@@ -1,4 +1,4 @@
-import { Minus, Plus } from 'lucide-react'
+import { Check, Minus, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { store } from '@/config/store'
 import { money, optionLabel, orderUrl, plural } from '@/lib/order'
@@ -25,7 +25,18 @@ export function CartSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
   const [error, setError] = useState(false)
   const linkRef = useRef<HTMLAnchorElement>(null)
   const nameRef = useRef<HTMLInputElement>(null)
+  /** Ссылка отправленного заказа, чтобы открыть WhatsApp ещё раз, если чат не открылся. */
+  const [sent, setSent] = useState('')
   const empty = cart.lines.length === 0
+  const url = orderUrl(cart.lines, form)
+  const close = (o: boolean) => {
+    onOpenChange(o)
+    if (!o) setSent('')
+  }
+  const finish = () => {
+    cart.clear()
+    close(false)
+  }
 
   useEffect(() => {
     try {
@@ -36,7 +47,7 @@ export function CartSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
   }, [form])
 
   const check = (e: { preventDefault: () => void }) => {
-    if (form.name.trim()) return
+    if (form.name.trim()) return setSent(url)
     e.preventDefault()
     setError(true)
     nameRef.current?.focus()
@@ -45,8 +56,17 @@ export function CartSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
   return (
     <Sheet
       footer={
-        empty ? (
-          <button className="btn" onClick={() => onOpenChange(false)} type="button">
+        sent && !empty ? (
+          <div className="space-y-2">
+            <button className="btn" onClick={finish} type="button">
+              Отправлено, очистить корзину
+            </button>
+            <button className="btn bg-card text-ink" onClick={() => setSent('')} type="button">
+              Вернуться к корзине
+            </button>
+          </div>
+        ) : empty ? (
+          <button className="btn" onClick={() => close(false)} type="button">
             К товарам
           </button>
         ) : (
@@ -64,19 +84,35 @@ export function CartSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
               </p>
             </div>
             <Magnetic>
-              <a className="btn" href={orderUrl(cart.lines, form)} onClick={check} ref={linkRef} rel="noreferrer" target="_blank">
+              <a className="btn" href={url} onClick={check} ref={linkRef} rel="noreferrer" target="_blank">
                 Отправить заказ в WhatsApp
               </a>
             </Magnetic>
           </>
         )
       }
-      onOpenChange={onOpenChange}
+      onOpenChange={close}
       open={open}
-      title="Корзина"
+      title={sent && !empty ? 'Проверьте WhatsApp' : 'Корзина'}
     >
       <div className="px-5 pb-6">
-        {empty ? (
+        {cart.gone.length > 0 && !sent && (
+          <p className="mb-5 rounded-2xl bg-card px-4 py-3 text-[15px]">Закончилось и не войдёт в заказ: {cart.gone.join(', ')}.</p>
+        )}
+        {sent && !empty ? (
+          <div className="py-4 text-[16px] leading-relaxed" role="status">
+            <span className="mb-4 flex size-14 items-center justify-center rounded-full bg-blush">
+              <Check aria-hidden className="size-7" />
+            </span>
+            <p className="font-medium">Заказ уже написан в чате. Нажмите там «Отправить», и менеджер ответит вам.</p>
+            <p className="mt-2 text-muted">
+              Чат не открылся?{' '}
+              <a className="inline-flex min-h-11 items-center text-ink underline underline-offset-4" href={sent} rel="noreferrer" target="_blank">
+                Открыть WhatsApp ещё раз
+              </a>
+            </p>
+          </div>
+        ) : empty ? (
           <p className="py-6 text-[16px] text-muted">Пока пусто. Начните с хитов: их выбирают чаще всего.</p>
         ) : (
           <>
@@ -169,6 +205,7 @@ export function CartSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
                   })}
                 </div>
               </fieldset>
+              <p className="text-[13px] leading-relaxed text-muted">{store.privacy}</p>
               <button className="sr-only" tabIndex={-1} type="submit">
                 Отправить
               </button>

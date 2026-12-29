@@ -2,6 +2,7 @@ import path from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { store } from './src/config/store.ts'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 
 // `npm run build` — сборка в папку docs, её показывает GitHub Pages.
@@ -13,7 +14,18 @@ export default defineConfig(({ mode }) => {
     root: 'src',
     publicDir: '../public',
     base: './',
-    plugins: [react(), tailwindcss(), ...(single ? [viteSingleFile()] : [])],
+    plugins: [
+      react(),
+      tailwindcss(),
+      {
+        name: 'sabina-head',
+        transformIndexHtml: {
+          order: 'pre' as const,
+          handler: (html: string) => html.replace('<!--robots-->', store.demo ? '<meta name="robots" content="noindex" />' : '').replace('%SITE%', store.site),
+        },
+      },
+      ...(single ? [viteSingleFile()] : []),
+    ],
     resolve: { alias: { '@': path.resolve(import.meta.dirname, './src') } },
     build: {
       outDir: single ? '../dist-single' : '../docs',

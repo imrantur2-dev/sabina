@@ -1,6 +1,10 @@
 /** Все данные магазина в одном месте. */
 export const store = {
+  /** true: вверху полоска «Демо», поисковики сайт не видят. Перед запуском поставьте false. */
+  demo: true,
   name: 'Sabina Beauty Shop',
+  /** Адрес сайта для картинки, которая видна, когда ссылку отправляют в чат. */
+  site: 'https://imrantur2-dev.github.io/sabina',
   city: 'Актобе',
   /** Google Таблица с каталогом: часть ссылки между /d/ и /edit. Пусто: каталог из src/data/catalog.ts. */
   sheetId: '1a0aHn-boo3cGRy-OeYng0n7hCy7-d6_SQ_SYlJkOPPA',
@@ -12,6 +16,13 @@ export const store = {
   orderWhatsapp: '77474895895',
   hours: 'Ежедневно с 10:00, без перерывов и выходных',
   shops: ['пр. Абилкайыр хана 67', 'ТРЦ Keruen City, 1 этаж', 'Алия Center, 2 этаж'],
+  /** Блок «Как заказать» над подвалом. */
+  steps: [
+    { title: 'Соберите корзину', text: 'Выберите оттенок или объём. Скидки и акции посчитаются сами.' },
+    { title: 'Отправьте заказ в WhatsApp', text: 'Сообщение уже заполнено, останется нажать «Отправить».' },
+    { title: 'Менеджер ответит вам', text: 'Подтвердит наличие и цену, подскажет по оплате и доставке.' },
+  ],
+  privacy: 'Имя и адрес нужны только для заказа. Сайт не хранит их у себя, они попадут лишь в ваше сообщение WhatsApp.',
   links: [
     { label: 'Instagram', url: 'https://www.instagram.com/sabina_beautyshop/' },
     { label: 'Бонусная карта в Telegram', url: 'https://t.me/sabinabeautyshop_bot' },

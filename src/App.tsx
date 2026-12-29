@@ -52,7 +52,7 @@ function Shop() {
 
   return (
     <>
-      <p className="bg-ink px-4 py-1.5 text-center text-[12px] leading-snug text-white">Демо, не официальный сайт. Цены примерные.</p>
+      {store.demo && <p className="bg-ink px-4 py-1.5 text-center text-[12px] leading-snug text-white">Демо, не официальный сайт. Цены примерные.</p>}
       <Header onCart={() => setCart(true)} onHome={() => (c.reset(), scrollTo({ top: 0 }))} onQuery={search} query={c.query} />
       <main className="pb-16">
         <h1 className="sr-only">{store.name}: косметика и уход, {store.city}</h1>
@@ -127,6 +127,21 @@ function Shop() {
           )}
         </section>
       </main>
+
+      <section aria-labelledby="how" className="shell pb-14 lg:pb-20">
+        <h2 className="mb-5 text-[23px] leading-tight font-extrabold lg:text-[34px]" id="how">Как заказать</h2>
+        <ol className="grid gap-5 md:grid-cols-3 md:gap-8">
+          {store.steps.map((s, i) => (
+            <li className="flex gap-3.5" key={s.title}>
+              <span aria-hidden className="num flex size-9 shrink-0 items-center justify-center rounded-full bg-ink text-[15px] font-semibold text-white">{i + 1}</span>
+              <div>
+                <h3 className="pt-1 text-[17px] leading-snug font-bold">{s.title}</h3>
+                <p className="mt-1 text-[15px] leading-relaxed text-muted">{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
 
       <footer className="bg-card pt-10 pb-32">
         <div className="shell grid gap-8 text-[15px] leading-relaxed md:grid-cols-3">
